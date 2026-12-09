@@ -12,6 +12,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <!-- تحميل أيقونات Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- مكتبة تحويل الشرائح إلى ملف PDF ملون مباشر -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         body {
             font-family: 'Cairo', sans-serif;
@@ -25,8 +27,19 @@
             to { opacity: 1; transform: translateY(0) scale(1); }
         }
         @media print {
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                color-adjust: exact !important;
+            }
+            @page {
+                size: landscape;
+                margin: 0.5cm;
+            }
+            body { background: #ffffff !important; }
             .no-print { display: none !important; }
-            .print-slide { page-break-after: always; display: block !important; box-shadow: none !important; margin-bottom: 2rem; }
+            #slides-container { max-width: 100% !important; padding: 0 !important; }
+            .print-slide { page-break-after: always; break-after: page; display: block !important; box-shadow: none !important; margin-bottom: 0 !important; }
         }
     </style>
 </head>
@@ -50,9 +63,9 @@
                     <i class="fas fa-th-large"></i>
                     <span>عرض جميع الشرائح</span>
                 </button>
-                <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition">
-                    <i class="fas fa-print"></i>
-                    <span>طباعة / PDF</span>
+                <button onclick="downloadDirectPDF()" id="btn-pdf-dl" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition">
+                    <i class="fas fa-file-pdf"></i>
+                    <span>تحميل PDF للواتساب</span>
                 </button>
             </div>
         </div>
@@ -396,7 +409,7 @@
                 <div class="print-slide rounded-[2rem] overflow-hidden shadow-xl border border-white/60 ${isHeroDark ? `bg-gradient-to-br ${slide.gradient}` : 'bg-white'}">
                     <div class="bg-gradient-to-l ${slide.gradient} text-white px-6 py-3 flex items-center justify-between text-xs font-extrabold">
                         <span>${slide.badge}</span>
-                        <span class="bg-white/20 px-3 py-0.5 rounded-full">شريحة ${idx + 1} من ${SLIDES.length}</span>
+                        <span class="bg-white/20 px-3 py-0.5 rounded-full">صفحة ${idx + 1} من ${SLIDES.length}</span>
                     </div>
                     <div class="p-6 sm:p-10">
                         ${slide.content}
@@ -405,8 +418,8 @@
             `;
         }
 
-        function changeSlide(delta) {
-            const next = currentSlide + delta;
+        function changeSlide(dir) {
+            const next = currentSlide + dir;
             if (next >= 0 && next < SLIDES.length) {
                 currentSlide = next;
                 renderSlides();
@@ -425,6 +438,50 @@
                 ? `<i class="fas fa-desktop"></i><span>وضع العرض التقديمي</span>`
                 : `<i class="fas fa-th-large"></i><span>عرض جميع الشرائح</span>`;
             renderSlides();
+        }
+
+        function downloadDirectPDF() {
+            const btn = document.getElementById("btn-pdf-dl");
+            const originalHtml = btn.innerHTML;
+            btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i><span>جاري تجهيز الكتاب PDF...</span>`;
+            btn.disabled = true;
+
+            const wasSingleMode = !showAllMode;
+            if (wasSingleMode) {
+                showAllMode = true;
+                renderSlides();
+            }
+
+            const element = document.getElementById("slides-container");
+            const opt = {
+                margin: [0.3, 0.3, 0.3, 0.3],
+                filename: 'ورشة_الفهم_القرائي_منال_الحربي.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true, backgroundColor: '#f8fafc' },
+                jsPDF: { unit: 'cm', format: 'a4', orientation: 'landscape' },
+                pagebreak: { mode: ['css', 'legacy'], after: '.print-slide' }
+            };
+
+            setTimeout(() => {
+                if (typeof html2pdf !== 'undefined') {
+                    html2pdf().set(opt).from(element).save().then(() => {
+                        if (wasSingleMode) {
+                            showAllMode = false;
+                            renderSlides();
+                        }
+                        btn.innerHTML = originalHtml;
+                        btn.disabled = false;
+                    }).catch(() => {
+                        window.print();
+                        btn.innerHTML = originalHtml;
+                        btn.disabled = false;
+                    });
+                } else {
+                    window.print();
+                    btn.innerHTML = originalHtml;
+                    btn.disabled = false;
+                }
+            }, 400);
         }
 
         document.addEventListener("keydown", (e) => {

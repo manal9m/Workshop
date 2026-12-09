@@ -3,36 +3,273 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ورشة عمل: من الكتاب الورقي إلى التفاعل الذكي | عرض تفاعلي</title>
-    <!-- تحميل Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>ورشة عمل: من الكتاب الورقي إلى التفاعل الذكي | منال الحربي</title>
     <!-- تحميل خط Cairo للغة العربية -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <!-- تحميل أيقونات Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- مكتبة توليد QR Code محلياً داخل الصفحة لضمان ظهوره في PDF -->
+    <!-- مكتبة توليد QR Code محلياً -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <!-- مكتبة تحويل الشرائح إلى ملف PDF ملون مباشر -->
+    <!-- مكتبة تحويل الشرائح إلى ملف PDF -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
+        /* تنسيقات مدمجة 100% داخل الملف لتعمل بألوانها الكاملة داخل الواتساب وبدون إنترنت */
         * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
             letter-spacing: 0 !important;
             word-spacing: normal !important;
         }
         body {
-            font-family: 'Cairo', sans-serif;
+            font-family: 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, sans-serif;
+            background: linear-gradient(135deg, #eef2ff 0%, #f0f9ff 50%, #fffbeb 100%);
+            color: #1e293b;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
             overflow-x: hidden;
         }
+        /* الشريط العلوي */
+        .top-header {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid #e0e7ff;
+            padding: 12px 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+        .header-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .brand-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #4f46e5, #9333ea, #ec4899);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3);
+        }
+        .brand-title {
+            font-weight: 900;
+            font-size: 15px;
+            color: #1e1b4b;
+        }
+        .brand-sub {
+            font-size: 11px;
+            color: #64748b;
+        }
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-action {
+            border: none;
+            cursor: pointer;
+            padding: 9px 14px;
+            border-radius: 12px;
+            font-family: inherit;
+            font-weight: 800;
+            font-size: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: transform 0.15s, opacity 0.15s;
+        }
+        .btn-action:active { transform: scale(0.97); }
+        .btn-purple { background: #f3e8ff; color: #6b21a8; }
+        .btn-amber { background: #f59e0b; color: #0f172a; box-shadow: 0 2px 6px rgba(245, 158, 11, 0.3); }
+        .btn-emerald { background: #059669; color: #ffffff; box-shadow: 0 2px 6px rgba(5, 150, 105, 0.3); }
+
+        /* حاوية الشرائح */
+        .main-wrapper {
+            flex: 1;
+            max-width: 1050px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 20px 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .slides-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
         .slide-enter {
-            animation: slideFadeIn 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+            animation: slideFadeIn 0.35s ease-out;
         }
         @keyframes slideFadeIn {
-            from { opacity: 0; transform: translateY(12px); }
+            from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        /* تنسيق خاص عند التصدير إلى PDF لمنع انقسام الشرائح */
+
+        /* بطاقة الشريحة */
+        .print-slide {
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(15, 23, 42, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            background: #ffffff;
+        }
+        .slide-topbar {
+            color: #ffffff;
+            padding: 12px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 800;
+        }
+        .page-pill {
+            background: rgba(255, 255, 255, 0.22);
+            padding: 3px 12px;
+            border-radius: 999px;
+        }
+        .print-slide-body {
+            padding: 26px 22px;
+        }
+
+        /* التدرجات اللونية الثابتة لكل شريحة */
+        .grad-cover { background: linear-gradient(135deg, #4338ca 0%, #7e22ce 55%, #db2777 100%) !important; color: #ffffff !important; }
+        .grad-sky { background: linear-gradient(135deg, #0284c7 0%, #4338ca 100%) !important; }
+        .grad-emerald { background: linear-gradient(135deg, #059669 0%, #0f766e 100%) !important; }
+        .grad-purple { background: linear-gradient(135deg, #9333ea 0%, #db2777 100%) !important; }
+        .grad-amber { background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%) !important; }
+        .grad-cyan { background: linear-gradient(135deg, #0891b2 0%, #1d4ed8 100%) !important; }
+        .grad-final { background: linear-gradient(135deg, #3730a3 0%, #6b21a8 55%, #0f172a 100%) !important; color: #ffffff !important; }
+
+        /* الشبكات والبطاقات الداخلية */
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 18px;
+            padding: 12px;
+            text-align: center;
+        }
+        .glass-card-light {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 18px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        /* بطاقات الشريحة 5 (المستويات الثلاثة) */
+        .level-card-1 { background: linear-gradient(180deg, #0ea5e9 0%, #2563eb 100%) !important; color: #ffffff !important; border-radius: 24px; padding: 20px; box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25); }
+        .level-card-2 { background: linear-gradient(180deg, #10b981 0%, #0d9488 100%) !important; color: #ffffff !important; border-radius: 24px; padding: 20px; box-shadow: 0 8px 20px rgba(13, 148, 136, 0.25); }
+        .level-card-3 { background: linear-gradient(180deg, #9333ea 0%, #4338ca 100%) !important; color: #ffffff !important; border-radius: 24px; padding: 20px; box-shadow: 0 8px 20px rgba(67, 56, 202, 0.25); }
+
+        /* بطاقات الأهداف والميزات */
+        .info-card {
+            border-radius: 22px;
+            padding: 16px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        .feature-card {
+            border-radius: 22px;
+            padding: 16px;
+        }
+        .icon-badge {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        /* الشريط السفلي */
+        .bottom-nav {
+            position: sticky;
+            bottom: 0;
+            z-index: 30;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid #e2e8f0;
+            padding: 12px 16px;
+            box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.04);
+        }
+        .nav-inner {
+            max-width: 760px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .btn-prev {
+            background: #f1f5f9;
+            color: #1e293b;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 16px;
+            font-family: inherit;
+            font-weight: 800;
+            font-size: 13px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-next {
+            background: linear-gradient(90deg, #4f46e5, #9333ea);
+            color: #ffffff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 16px;
+            font-family: inherit;
+            font-weight: 800;
+            font-size: 13px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+        .btn-prev:disabled, .btn-next:disabled { opacity: 0.4; cursor: not-allowed; }
+        .dots-row { display: flex; align-items: center; gap: 6px; }
+        .dot-btn {
+            height: 10px;
+            border: none;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+
+        /* تنسيق التصدير إلى PDF */
         .pdf-exporting {
             width: 1050px !important;
             max-width: 1050px !important;
@@ -61,31 +298,31 @@
         }
     </style>
 </head>
-<body class="bg-gradient-to-br from-indigo-50 via-sky-50 to-amber-50 text-slate-800 min-h-screen flex flex-col">
+<body>
 
     <!-- الشريط العلوي للتحكم بالعرض -->
-    <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-indigo-100 px-4 py-3 shadow-sm">
-        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5">
-                <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-pink-500 text-white flex items-center justify-center text-lg shadow-md">
+    <header class="top-header">
+        <div class="header-inner">
+            <div class="brand-box">
+                <div class="brand-icon">
                     <i class="fas fa-chalkboard-teacher"></i>
                 </div>
                 <div>
-                    <h1 class="font-black text-sm sm:text-base text-indigo-950">حقيبة وعرض ورشة العمل للمعلمات</h1>
-                    <p class="text-[11px] text-slate-500">عرض تفاعلي ملون • 7 شرائح جاهزة للعرض والطباعة</p>
+                    <div class="brand-title">حقيبة وعرض ورشة العمل للمعلمات</div>
+                    <div class="brand-sub">عرض تفاعلي ملون • 7 شرائح جاهزة للعرض والمشاركة</div>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2">
-                <button onclick="toggleAllSlidesMode()" id="btn-view-mode" class="px-3.5 py-2 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-800 font-extrabold text-xs flex items-center gap-1.5 transition">
+            <div class="header-actions">
+                <button onclick="toggleAllSlidesMode()" id="btn-view-mode" class="btn-action btn-purple">
                     <i class="fas fa-th-large"></i>
                     <span>عرض جميع الشرائح</span>
                 </button>
-                <button onclick="downloadInteractiveBook()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-900 font-black text-xs flex items-center gap-1.5 shadow-sm transition">
-                    <i class="fas fa-book-open"></i>
-                    <span>حفظ ككتاب تفاعلي للواتساب</span>
+                <button onclick="downloadInteractivePresentation()" class="btn-action btn-amber">
+                    <i class="fas fa-share-square"></i>
+                    <span>حفظ العرض التفاعلي للواتساب</span>
                 </button>
-                <button onclick="downloadDirectPDF()" id="btn-pdf-dl" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs flex items-center gap-1.5 shadow-sm transition">
+                <button onclick="downloadDirectPDF()" id="btn-pdf-dl" class="btn-action btn-emerald">
                     <i class="fas fa-file-pdf"></i>
                     <span>تحميل PDF</span>
                 </button>
@@ -94,21 +331,21 @@
     </header>
 
     <!-- حاوية الشرائح -->
-    <main id="slides-container" class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 flex flex-col justify-center">
+    <main id="slides-container" class="main-wrapper">
         <!-- يتم حقن الشرائح هنا -->
     </main>
 
     <!-- شريط التنقل السفلي بين الشرائح -->
-    <footer id="nav-footer" class="no-print sticky bottom-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 py-3 shadow-lg">
-        <div class="max-w-4xl mx-auto flex items-center justify-between gap-4">
-            <button onclick="changeSlide(-1)" id="btn-prev" class="px-5 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-800 font-extrabold text-xs sm:text-sm flex items-center gap-2 transition">
+    <footer id="nav-footer" class="bottom-nav">
+        <div class="nav-inner">
+            <button onclick="changeSlide(-1)" id="btn-prev" class="btn-prev">
                 <i class="fas fa-arrow-right"></i>
                 <span>الشريحة السابقة</span>
             </button>
 
-            <div class="flex items-center gap-1.5" id="slide-dots"></div>
+            <div class="dots-row" id="slide-dots"></div>
 
-            <button onclick="changeSlide(1)" id="btn-next" class="px-5 py-2.5 rounded-2xl bg-gradient-to-l from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 disabled:opacity-40 text-white font-extrabold text-xs sm:text-sm flex items-center gap-2 shadow-md transition">
+            <button onclick="changeSlide(1)" id="btn-next" class="btn-next">
                 <span>الشريحة التالية</span>
                 <i class="fas fa-arrow-left"></i>
             </button>
@@ -119,57 +356,54 @@
         let currentSlide = 0;
         let showAllMode = false;
 
-        // بيانات الشرائح السبعة الملونة
+        // بيانات الشرائح السبعة الملونة بألوان ثابتة 100%
         const SLIDES = [
             // الشريحة 1: الغلاف الافتتاحي
             {
                 badge: "ورشة تدريبية تطبيقية • 45 دقيقة",
-                gradient: "from-indigo-700 via-purple-700 to-pink-600",
+                headerClass: "grad-cover",
+                cardClass: "grad-cover",
                 content: `
-                    <div class="text-center text-white space-y-5 py-3 px-4">
-                        <div class="inline-flex items-center gap-2 bg-white/20 px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold border border-white/30">
-                            <i class="fas fa-sparkles text-amber-300"></i>
-                            <span>مبادرة التطوير المهني والتحول الرقمي في التعليم</span>
-                        </div>
-                        <h2 class="text-3xl sm:text-5xl font-black leading-tight max-w-4xl mx-auto">
+                    <div style="text-align:center; color:#ffffff; padding:14px 6px;">
+                        <h2 style="font-size:34px; font-weight:900; line-height:1.3; margin-bottom:12px;">
                             من الكتاب الورقي إلى التفاعل الذكي
                         </h2>
-                        <p class="text-base sm:text-xl font-bold text-amber-200 max-w-3xl mx-auto">
+                        <p style="font-size:17px; font-weight:700; color:#fde68a; max-width:700px; margin:0 auto 22px;">
                             توظيف المنصات الرقمية التفاعلية في تنمية الفهم القرائي ومراعاة الفروق الفردية
                         </p>
 
                         <!-- بيانات المدرسة والمديرة ومقدمة الورشة -->
-                        <div class="grid grid-cols-3 gap-3 max-w-3xl mx-auto pt-1">
-                            <div class="bg-white/15 rounded-2xl p-3 border border-white/25">
-                                <div class="text-xs text-amber-200 font-bold mb-0.5">🏫 المدرسة</div>
-                                <div class="font-black text-sm sm:text-base">الابتدائية الثامنة عشرة</div>
+                        <div class="grid-3" style="max-width:800px; margin:0 auto 16px;">
+                            <div class="glass-card">
+                                <div style="font-size:12px; color:#fde68a; font-weight:700; margin-bottom:3px;">🏫 المدرسة</div>
+                                <div style="font-weight:900; font-size:15px;">الابتدائية الثامنة عشرة</div>
                             </div>
-                            <div class="bg-white/15 rounded-2xl p-3 border border-white/25">
-                                <div class="text-xs text-amber-200 font-bold mb-0.5">👩‍🏫 إعداد وتقديم</div>
-                                <div class="font-black text-sm sm:text-base">منال الحربي</div>
+                            <div class="glass-card">
+                                <div style="font-size:12px; color:#fde68a; font-weight:700; margin-bottom:3px;">👩‍🏫 إعداد وتقديم</div>
+                                <div style="font-weight:900; font-size:15px;">منال الحربي</div>
                             </div>
-                            <div class="bg-white/15 rounded-2xl p-3 border border-white/25">
-                                <div class="text-xs text-amber-200 font-bold mb-0.5">🌟 مديرة المدرسة</div>
-                                <div class="font-black text-sm sm:text-base">وعد الحوشاني</div>
+                            <div class="glass-card">
+                                <div style="font-size:12px; color:#fde68a; font-weight:700; margin-bottom:3px;">🌟 مديرة المدرسة</div>
+                                <div style="font-weight:900; font-size:15px;">وعد الحوشاني</div>
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-4 gap-3 max-w-3xl mx-auto pt-1">
-                            <div class="bg-white/10 rounded-2xl p-3 border border-white/20">
-                                <div class="text-2xl mb-1">📚</div>
-                                <div class="font-black text-xs sm:text-sm">4 كتب تفاعلية</div>
+                        <div class="grid-4" style="max-width:800px; margin:0 auto;">
+                            <div class="glass-card-light">
+                                <div style="font-size:22px; margin-bottom:4px;">📚</div>
+                                <div style="font-weight:800; font-size:13px;">4 كتب تفاعلية</div>
                             </div>
-                            <div class="bg-white/10 rounded-2xl p-3 border border-white/20">
-                                <div class="text-2xl mb-1">🎙️</div>
-                                <div class="font-black text-xs sm:text-sm">قراءة بالتظليل</div>
+                            <div class="glass-card-light">
+                                <div style="font-size:22px; margin-bottom:4px;">🎙️</div>
+                                <div style="font-weight:800; font-size:13px;">قراءة بالتظليل</div>
                             </div>
-                            <div class="bg-white/10 rounded-2xl p-3 border border-white/20">
-                                <div class="text-2xl mb-1">🎭</div>
-                                <div class="font-black text-xs sm:text-sm">تمثيل الأدوار</div>
+                            <div class="glass-card-light">
+                                <div style="font-size:22px; margin-bottom:4px;">🎭</div>
+                                <div style="font-weight:800; font-size:13px;">تمثيل الأدوار</div>
                             </div>
-                            <div class="bg-white/10 rounded-2xl p-3 border border-white/20">
-                                <div class="text-2xl mb-1">🏆</div>
-                                <div class="font-black text-xs sm:text-sm">شهادات إنجاز</div>
+                            <div class="glass-card-light">
+                                <div style="font-size:22px; margin-bottom:4px;">🏆</div>
+                                <div style="font-weight:800; font-size:13px;">شهادات إنجاز</div>
                             </div>
                         </div>
                     </div>
@@ -178,44 +412,45 @@
             // الشريحة 2: أهداف الورشة ومحاورها
             {
                 badge: "المحور الأول • التمهيد والأهداف (5 دقائق)",
-                gradient: "from-sky-600 to-indigo-700",
+                headerClass: "grad-sky",
+                cardClass: "",
                 content: `
-                    <div class="space-y-5">
-                        <div class="text-center space-y-1">
-                            <h2 class="text-2xl sm:text-3xl font-black text-indigo-950">🎯 أهداف الورشة التدريبية</h2>
-                            <p class="text-xs sm:text-sm text-slate-500">ماذا سنكتسب معاً خلال هذه الورشة التطبيقية؟</p>
+                    <div>
+                        <div style="text-align:center; margin-bottom:18px;">
+                            <h2 style="font-size:26px; font-weight:900; color:#1e1b4b;">🎯 أهداف الورشة التدريبية</h2>
+                            <p style="font-size:13px; color:#64748b;">ماذا سنكتسب معاً خلال هذه الورشة التطبيقية؟</p>
                         </div>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                            <div class="p-4 rounded-3xl bg-sky-50 border-2 border-sky-200 flex items-start gap-3.5">
-                                <div class="w-11 h-11 rounded-2xl bg-sky-600 text-white font-black text-lg flex items-center justify-center shrink-0">١</div>
+                        <div class="grid-2" style="margin-bottom:16px;">
+                            <div class="info-card" style="background:#f0f9ff; border:2px solid #bae6fd;">
+                                <div class="icon-badge" style="background:#0284c7;">١</div>
                                 <div>
-                                    <h3 class="font-black text-sm sm:text-base text-sky-950 mb-1">معالجة الضعف القرائي ورفع الدافعية</h3>
-                                    <p class="text-xs text-slate-600 leading-relaxed">تحويل القراءة من مهمة تقليدية إلى تجربة صوتية وبصرية ممتعة تجذب الطالبة.</p>
+                                    <h3 style="font-weight:900; font-size:15px; color:#0c4a6e; margin-bottom:4px;">معالجة الضعف القرائي ورفع الدافعية</h3>
+                                    <p style="font-size:12px; color:#475569; line-height:1.6;">تحويل القراءة من مهمة تقليدية إلى تجربة صوتية وبصرية ممتعة تجذب الطالبة.</p>
                                 </div>
                             </div>
-                            <div class="p-4 rounded-3xl bg-emerald-50 border-2 border-emerald-200 flex items-start gap-3.5">
-                                <div class="w-11 h-11 rounded-2xl bg-emerald-600 text-white font-black text-lg flex items-center justify-center shrink-0">٢</div>
+                            <div class="info-card" style="background:#ecfdf5; border:2px solid #a7f3d0;">
+                                <div class="icon-badge" style="background:#059669;">٢</div>
                                 <div>
-                                    <h3 class="font-black text-sm sm:text-base text-emerald-950 mb-1">تطبيق التعلم المتمايز بذكاء</h3>
-                                    <p class="text-xs text-slate-600 leading-relaxed">توجيه كل طالبة للمحتوى المناسب لمستواها (تأسيسي، مساند، أو متقدم).</p>
+                                    <h3 style="font-weight:900; font-size:15px; color:#064e3b; margin-bottom:4px;">تطبيق التعلم المتمايز بذكاء</h3>
+                                    <p style="font-size:12px; color:#475569; line-height:1.6;">توجيه كل طالبة للمحتوى المناسب لمستواها (تأسيسي، مساند، أو متقدم).</p>
                                 </div>
                             </div>
-                            <div class="p-4 rounded-3xl bg-amber-50 border-2 border-amber-200 flex items-start gap-3.5">
-                                <div class="w-11 h-11 rounded-2xl bg-amber-500 text-white font-black text-lg flex items-center justify-center shrink-0">٣</div>
+                            <div class="info-card" style="background:#fffbeb; border:2px solid #fde68a;">
+                                <div class="icon-badge" style="background:#f59e0b;">٣</div>
                                 <div>
-                                    <h3 class="font-black text-sm sm:text-base text-amber-950 mb-1">التقويم البنائي والمتابعة الفورية</h3>
-                                    <p class="text-xs text-slate-600 leading-relaxed">تصحيح تلقائي للإملاء والاختبارات واستلام شهادات إنجاز الطالبات بضغطة زر.</p>
+                                    <h3 style="font-weight:900; font-size:15px; color:#78350f; margin-bottom:4px;">التقويم البنائي والمتابعة الفورية</h3>
+                                    <p style="font-size:12px; color:#475569; line-height:1.6;">تصحيح تلقائي للإملاء والاختبارات واستلام شهادات إنجاز الطالبات بضغطة زر.</p>
                                 </div>
                             </div>
-                            <div class="p-4 rounded-3xl bg-purple-50 border-2 border-purple-200 flex items-start gap-3.5">
-                                <div class="w-11 h-11 rounded-2xl bg-purple-600 text-white font-black text-lg flex items-center justify-center shrink-0">٤</div>
+                            <div class="info-card" style="background:#faf5ff; border:2px solid #e9d5ff;">
+                                <div class="icon-badge" style="background:#9333ea;">٤</div>
                                 <div>
-                                    <h3 class="font-black text-sm sm:text-base text-purple-950 mb-1">صناعة المبادرات الرقمية الدائمة</h3>
-                                    <p class="text-xs text-slate-600 leading-relaxed">التعرف على آلية بناء المنصات التفاعلية ونشرها مجاناً مدى الحياة.</p>
+                                    <h3 style="font-weight:900; font-size:15px; color:#581c87; margin-bottom:4px;">صناعة المبادرات الرقمية الدائمة</h3>
+                                    <p style="font-size:12px; color:#475569; line-height:1.6;">التعرف على آلية بناء المنصات التفاعلية ونشرها مجاناً مدى الحياة.</p>
                                 </div>
                             </div>
                         </div>
-                        <div class="p-3.5 rounded-2xl bg-amber-100 border border-amber-300 text-amber-950 text-center text-xs sm:text-sm font-extrabold">
+                        <div style="padding:14px; border-radius:16px; background:#fef3c7; border:1px solid #fcd34d; color:#78350f; text-align:center; font-size:13px; font-weight:800;">
                             💬 سؤال للنقاش السريع: ما أكبر تحدٍّ يواجهكِ داخل الفصل عند تدريب الطالبات على الفهم القرائي؟
                         </div>
                     </div>
@@ -224,40 +459,41 @@
             // الشريحة 3: تجربة حية بالباركود
             {
                 badge: "المحور الثاني • جولة تطبيقية حية (15 دقيقة)",
-                gradient: "from-emerald-600 to-teal-700",
+                headerClass: "grad-emerald",
+                cardClass: "",
                 content: `
-                    <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
-                        <div class="md:col-span-7 space-y-3.5">
-                            <span class="inline-block bg-emerald-100 text-emerald-800 font-black text-xs px-3 py-1 rounded-full">نشاط تطبيقي للحاضرات 📱</span>
-                            <h2 class="text-2xl sm:text-3xl font-black text-slate-900">امسحي الباركود وجرّبي البوابة الآن!</h2>
-                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    <div class="grid-2" style="align-items:center;">
+                        <div>
+                            <span style="display:inline-block; background:#d1fae5; color:#065f46; font-weight:900; font-size:12px; padding:4px 12px; border-radius:999px; margin-bottom:10px;">نشاط تطبيقي للحاضرات 📱</span>
+                            <h2 style="font-size:25px; font-weight:900; color:#0f172a; margin-bottom:10px;">امسحي الباركود وجرّبي البوابة الآن!</h2>
+                            <p style="font-size:13px; color:#475569; line-height:1.7; margin-bottom:14px;">
                                 تضم <strong>«بوابة الكتب التفاعلية»</strong> أربعة كتب ومنصات متكاملة في رابط واحد، مصممة لتعمل بسلاسة على الجوال والآيباد والسبورة الذكية:
                             </p>
-                            <div class="grid grid-cols-2 gap-2.5">
-                                <div class="p-3 rounded-2xl bg-purple-50 border border-purple-200">
-                                    <div class="font-black text-xs sm:text-sm text-purple-800">📖 الفهم القرائي (ج١)</div>
-                                    <div class="text-[11px] text-slate-600">9 دروس ونماذج قرائية مشكولة</div>
+                            <div class="grid-2" style="gap:10px;">
+                                <div style="padding:12px; border-radius:16px; background:#faf5ff; border:1px solid #e9d5ff;">
+                                    <div style="font-weight:900; font-size:13px; color:#6b21a8;">📖 الفهم القرائي (ج١)</div>
+                                    <div style="font-size:11px; color:#475569;">9 دروس ونماذج قرائية مشكولة</div>
                                 </div>
-                                <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200">
-                                    <div class="font-black text-xs sm:text-sm text-amber-800">💡 الفهم القرائي (ج٢)</div>
-                                    <div class="text-[11px] text-slate-600">4 قصص في الذكاء والتعاون</div>
+                                <div style="padding:12px; border-radius:16px; background:#fffbeb; border:1px solid #fde68a;">
+                                    <div style="font-weight:900; font-size:13px; color:#92400e;">💡 الفهم القرائي (ج٢)</div>
+                                    <div style="font-size:11px; color:#475569;">4 قصص في الذكاء والتعاون</div>
                                 </div>
-                                <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
-                                    <div class="font-black text-xs sm:text-sm text-emerald-800">🕊️ نصوص قرائية مساندة</div>
-                                    <div class="text-[11px] text-slate-600">13 قصة تربوية مشكولة بالكامل</div>
+                                <div style="padding:12px; border-radius:16px; background:#ecfdf5; border:1px solid #a7f3d0;">
+                                    <div style="font-weight:900; font-size:13px; color:#065f46;">🕊️ نصوص قرائية مساندة</div>
+                                    <div style="font-size:11px; color:#475569;">13 قصة تربوية مشكولة بالكامل</div>
                                 </div>
-                                <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200">
-                                    <div class="font-black text-xs sm:text-sm text-sky-800">🌧️ بطاقات نص قصير</div>
-                                    <div class="text-[11px] text-slate-600">6 نصوص تأسيسية برسومات متحركة</div>
+                                <div style="padding:12px; border-radius:16px; background:#f0f9ff; border:1px solid #bae6fd;">
+                                    <div style="font-weight:900; font-size:13px; color:#075985;">🌧️ بطاقات نص قصير</div>
+                                    <div style="font-size:11px; color:#475569;">6 نصوص تأسيسية برسومات متحركة</div>
                                 </div>
                             </div>
                         </div>
-                        <div class="md:col-span-5 bg-slate-900 text-white rounded-3xl p-5 text-center shadow-lg space-y-3">
-                            <div class="text-xs sm:text-sm font-extrabold text-amber-300">وجهي كاميرا الجوال نحو الرمز 👇</div>
-                            <div class="bg-white p-3 rounded-2xl inline-flex items-center justify-center shadow-md">
-                                <div id="qr-code-target" class="w-36 h-36 flex items-center justify-center"></div>
+                        <div style="background:#0f172a; color:#ffffff; border-radius:24px; padding:22px; text-align:center; box-shadow:0 10px 25px rgba(15,23,42,0.2);">
+                            <div style="font-size:13px; font-weight:800; color:#fcd34d; margin-bottom:12px;">وجهي كاميرا الجوال نحو الرمز 👇</div>
+                            <div style="background:#ffffff; padding:12px; border-radius:18px; display:inline-flex; align-items:center; justify-content:center; margin-bottom:12px;">
+                                <div id="qr-code-target" style="width:140px; height:140px; display:flex; align-items:center; justify-content:center;"></div>
                             </div>
-                            <div class="text-[11px] text-sky-200 font-mono bg-white/10 py-1.5 px-3 rounded-xl" dir="ltr">
+                            <div style="font-size:11px; color:#bae6fd; background:rgba(255,255,255,0.1); padding:6px 12px; border-radius:12px;" dir="ltr">
                                 manal9m.github.io/Fahm/portal.html
                             </div>
                         </div>
@@ -267,43 +503,44 @@
             // الشريحة 4: الميزات السبع الذكية للمنصة
             {
                 badge: "المحور الثاني • استكشاف الميزات التفاعلية",
-                gradient: "from-purple-600 to-pink-600",
+                headerClass: "grad-purple",
+                cardClass: "",
                 content: `
-                    <div class="space-y-4">
-                        <div class="text-center">
-                            <h2 class="text-2xl sm:text-3xl font-black text-slate-900">✨ الميزات الذكية داخل كل كتاب تفاعلي</h2>
-                            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">أدوات صُممت خصيصاً لخدمة المعلمة والطالبة وولي الأمر</p>
+                    <div>
+                        <div style="text-align:center; margin-bottom:16px;">
+                            <h2 style="font-size:25px; font-weight:900; color:#0f172a;">✨ الميزات الذكية داخل كل كتاب تفاعلي</h2>
+                            <p style="font-size:13px; color:#64748b;">أدوات صُممت خصيصاً لخدمة المعلمة والطالبة وولي الأمر</p>
                         </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                            <div class="p-4 rounded-3xl bg-amber-50 border-2 border-amber-200 space-y-1.5">
-                                <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center text-base"><i class="fas fa-highlighter"></i></div>
-                                <h3 class="font-black text-sm sm:text-base text-amber-950">تظليل الكلمات أثناء النطق</h3>
-                                <p class="text-xs text-slate-600 leading-relaxed">تتظلل كل كلمة باللون الأصفر لحظة نطقها لربط الصوت بشكل الكلمة وحركاتها.</p>
+                        <div class="grid-3">
+                            <div class="feature-card" style="background:#fffbeb; border:2px solid #fde68a;">
+                                <div class="icon-badge" style="background:#f59e0b; margin-bottom:8px;"><i class="fas fa-highlighter"></i></div>
+                                <h3 style="font-weight:900; font-size:14px; color:#78350f; margin-bottom:4px;">تظليل الكلمات أثناء النطق</h3>
+                                <p style="font-size:12px; color:#475569; line-height:1.6;">تتظلل كل كلمة باللون الأصفر لحظة نطقها لربط الصوت بشكل الكلمة وحركاتها.</p>
                             </div>
-                            <div class="p-4 rounded-3xl bg-sky-50 border-2 border-sky-200 space-y-1.5">
-                                <div class="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center text-base"><i class="fas fa-tachometer-alt"></i></div>
-                                <h3 class="font-black text-sm sm:text-base text-sky-950">3 سرعات للقراءة الصوتية</h3>
-                                <p class="text-xs text-slate-600 leading-relaxed">بطيء 🐢 للتأسيس، عادي للمتابعة، وأسرع 🐇 لتدريب الطالبات المنطلقات.</p>
+                            <div class="feature-card" style="background:#f0f9ff; border:2px solid #bae6fd;">
+                                <div class="icon-badge" style="background:#0284c7; margin-bottom:8px;"><i class="fas fa-tachometer-alt"></i></div>
+                                <h3 style="font-weight:900; font-size:14px; color:#0c4a6e; margin-bottom:4px;">3 سرعات للقراءة الصوتية</h3>
+                                <p style="font-size:12px; color:#475569; line-height:1.6;">بطيء 🐢 للتأسيس، عادي للمتابعة، وأسرع 🐇 لتدريب الطالبات المنطلقات.</p>
                             </div>
-                            <div class="p-4 rounded-3xl bg-pink-50 border-2 border-pink-200 space-y-1.5">
-                                <div class="w-9 h-9 rounded-xl bg-pink-600 text-white flex items-center justify-center text-base"><i class="fas fa-theater-masks"></i></div>
-                                <h3 class="font-black text-sm sm:text-base text-pink-950">القراءة بالأدوار 🎭</h3>
-                                <p class="text-xs text-slate-600 leading-relaxed">تختار الطالبة شخصية تقرأ حوارها بنفسها، ويقرأ الجهاز بقية الشخصيات.</p>
+                            <div class="feature-card" style="background:#fdf2f8; border:2px solid #fbcfe8;">
+                                <div class="icon-badge" style="background:#db2777; margin-bottom:8px;"><i class="fas fa-theater-masks"></i></div>
+                                <h3 style="font-weight:900; font-size:14px; color:#831843; margin-bottom:4px;">القراءة بالأدوار 🎭</h3>
+                                <p style="font-size:12px; color:#475569; line-height:1.6;">تختار الطالبة شخصية تقرأ حوارها بنفسها، ويقرأ الجهاز بقية الشخصيات.</p>
                             </div>
-                            <div class="p-4 rounded-3xl bg-emerald-50 border-2 border-emerald-200 space-y-1.5">
-                                <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-base"><i class="fas fa-puzzle-piece"></i></div>
-                                <h3 class="font-black text-sm sm:text-base text-emerald-950">6 مهارات في كل درس</h3>
-                                <p class="text-xs text-slate-600 leading-relaxed">النص الصوتي، التراكيب، الإملاء بالتصحيح الفوري، الخط، التعبير، والألعاب.</p>
+                            <div class="feature-card" style="background:#ecfdf5; border:2px solid #a7f3d0;">
+                                <div class="icon-badge" style="background:#059669; margin-bottom:8px;"><i class="fas fa-puzzle-piece"></i></div>
+                                <h3 style="font-weight:900; font-size:14px; color:#064e3b; margin-bottom:4px;">6 مهارات في كل درس</h3>
+                                <p style="font-size:12px; color:#475569; line-height:1.6;">النص الصوتي، التراكيب، الإملاء بالتصحيح الفوري، الخط، التعبير، والألعاب.</p>
                             </div>
-                            <div class="p-4 rounded-3xl bg-indigo-50 border-2 border-indigo-200 space-y-1.5">
-                                <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-base"><i class="fas fa-robot"></i></div>
-                                <h3 class="font-black text-sm sm:text-base text-indigo-950">المساعد الذكي والخرائط</h3>
-                                <p class="text-xs text-slate-600 leading-relaxed">خرائط ذهنية قابلة للتكبير وبطاقات مراجعة ذكية ومساعد يجيب عن أسئلة الدرس.</p>
+                            <div class="feature-card" style="background:#eef2ff; border:2px solid #c7d2fe;">
+                                <div class="icon-badge" style="background:#4f46e5; margin-bottom:8px;"><i class="fas fa-robot"></i></div>
+                                <h3 style="font-weight:900; font-size:14px; color:#312e81; margin-bottom:4px;">المساعد الذكي والخرائط</h3>
+                                <p style="font-size:12px; color:#475569; line-height:1.6;">خرائط ذهنية قابلة للتكبير وبطاقات مراجعة ذكية ومساعد يجيب عن أسئلة الدرس.</p>
                             </div>
-                            <div class="p-4 rounded-3xl bg-teal-50 border-2 border-teal-200 space-y-1.5">
-                                <div class="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center text-base"><i class="fab fa-whatsapp"></i></div>
-                                <h3 class="font-black text-sm sm:text-base text-teal-950">شهادة الإنجاز للمعلمة</h3>
-                                <p class="text-xs text-slate-600 leading-relaxed">تكتب الطالبة اسمها وترسل تقرير نقاطها ونسبة إنجازها عبر الواتساب بضغطة زر.</p>
+                            <div class="feature-card" style="background:#f0fdfa; border:2px solid #99f6e4;">
+                                <div class="icon-badge" style="background:#0d9488; margin-bottom:8px;"><i class="fab fa-whatsapp"></i></div>
+                                <h3 style="font-weight:900; font-size:14px; color:#134e4a; margin-bottom:4px;">شهادة الإنجاز للمعلمة</h3>
+                                <p style="font-size:12px; color:#475569; line-height:1.6;">تكتب الطالبة اسمها وترسل تقرير نقاطها ونسبة إنجازها عبر الواتساب بضغطة زر.</p>
                             </div>
                         </div>
                     </div>
@@ -312,32 +549,33 @@
             // الشريحة 5: التوظيف الصفي والخطط العلاجية (التمايز)
             {
                 badge: "المحور الثالث • التطبيق في الفصل والخطط العلاجية (10 دقائق)",
-                gradient: "from-amber-500 to-orange-600",
+                headerClass: "grad-amber",
+                cardClass: "",
                 content: `
-                    <div class="space-y-5">
-                        <div class="text-center">
-                            <h2 class="text-2xl sm:text-3xl font-black text-slate-900">🧩 كيف توظفين المنصة في حصتكِ وخطتكِ العلاجية؟</h2>
-                            <p class="text-xs sm:text-sm text-slate-500 mt-1">تطبيق عملي لاستراتيجية التعلم المتمايز ومراعاة الفروق الفردية</p>
+                    <div>
+                        <div style="text-align:center; margin-bottom:18px;">
+                            <h2 style="font-size:25px; font-weight:900; color:#0f172a;">🧩 كيف توظفين المنصة في حصتكِ وخطتكِ العلاجية؟</h2>
+                            <p style="font-size:13px; color:#64748b;">تطبيق عملي لاستراتيجية التعلم المتمايز ومراعاة الفروق الفردية</p>
                         </div>
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <div class="rounded-3xl bg-gradient-to-b from-sky-500 to-blue-600 text-white p-5 shadow-md space-y-2.5">
-                                <div class="text-3xl">🌱</div>
-                                <h3 class="font-black text-base sm:text-lg">١. المستوى التأسيسي (الدعم العلاجي)</h3>
-                                <p class="text-xs sm:text-sm text-sky-100 leading-relaxed">
+                        <div class="grid-3">
+                            <div class="level-card-1">
+                                <div style="font-size:30px; margin-bottom:8px;">🌱</div>
+                                <h3 style="font-weight:900; font-size:16px; margin-bottom:8px; color:#ffffff;">١. المستوى التأسيسي (الدعم العلاجي)</h3>
+                                <p style="font-size:13px; color:#e0f2fe; line-height:1.7;">
                                     إرسال رابط <strong>«بطاقات قراءة نص قصير»</strong> للطالبات المتعثرات؛ حيث الخط الكبير، الجمل القصيرة، الرسومات المتحركة، والسرعة البطيئة 🐢.
                                 </p>
                             </div>
-                            <div class="rounded-3xl bg-gradient-to-b from-emerald-500 to-teal-600 text-white p-5 shadow-md space-y-2.5">
-                                <div class="text-3xl">🌿</div>
-                                <h3 class="font-black text-base sm:text-lg">٢. المستوى المتوسط (الإثراء القرائي)</h3>
-                                <p class="text-xs sm:text-sm text-emerald-100 leading-relaxed">
+                            <div class="level-card-2">
+                                <div style="font-size:30px; margin-bottom:8px;">🌿</div>
+                                <h3 style="font-weight:900; font-size:16px; margin-bottom:8px; color:#ffffff;">٢. المستوى المتوسط (الإثراء القرائي)</h3>
+                                <p style="font-size:13px; color:#d1fae5; line-height:1.7;">
                                     تفعيل <strong>«مكتبة النصوص القرائية المساندة»</strong> كنشاط قرائي أسبوعي لتنمية الطلاقة والفهم القرائي وحل الاختبارات التفاعلية.
                                 </p>
                             </div>
-                            <div class="rounded-3xl bg-gradient-to-b from-purple-600 to-indigo-700 text-white p-5 shadow-md space-y-2.5">
-                                <div class="text-3xl">🌳</div>
-                                <h3 class="font-black text-base sm:text-lg">٣. المستوى المتقدم (المنهج والتمثيل)</h3>
-                                <p class="text-xs sm:text-sm text-purple-100 leading-relaxed">
+                            <div class="level-card-3">
+                                <div style="font-size:30px; margin-bottom:8px;">🌳</div>
+                                <h3 style="font-weight:900; font-size:16px; margin-bottom:8px; color:#ffffff;">٣. المستوى المتقدم (المنهج والتمثيل)</h3>
+                                <p style="font-size:13px; color:#f3e8ff; line-height:1.7;">
                                     استخدام <strong>«الفهم القرائي ج١ وج٢»</strong> داخل الحصة على السبورة الذكية لتفعيل القراءة بالأدوار ومسابقات الإملاء والألعاب.
                                 </p>
                             </div>
@@ -348,33 +586,34 @@
             // الشريحة 6: رحلة بناء المنصة (لإلهام المعلمات)
             {
                 badge: "المحور الرابع • كيف صُنعت المنصة؟ (10 دقائق)",
-                gradient: "from-cyan-600 to-blue-700",
+                headerClass: "grad-cyan",
+                cardClass: "",
                 content: `
-                    <div class="space-y-5">
-                        <div class="text-center">
-                            <h2 class="text-2xl sm:text-3xl font-black text-slate-900">🚀 رحلة تحويل الفكرة إلى منصة رقمية دائمة</h2>
-                            <p class="text-xs sm:text-sm text-slate-500 mt-1">خطوات مبسطة تلهم كل معلمة لصناعة مبادرتها التعليمية الخاصة</p>
+                    <div>
+                        <div style="text-align:center; margin-bottom:18px;">
+                            <h2 style="font-size:25px; font-weight:900; color:#0f172a;">🚀 رحلة تحويل الفكرة إلى منصة رقمية دائمة</h2>
+                            <p style="font-size:13px; color:#64748b;">خطوات مبسطة تلهم كل معلمة لصناعة مبادرتها التعليمية الخاصة</p>
                         </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
-                            <div class="p-4 rounded-3xl bg-white border-2 border-indigo-200 text-center space-y-2 shadow-sm">
-                                <div class="w-11 h-11 mx-auto rounded-2xl bg-indigo-100 text-indigo-700 font-black text-lg flex items-center justify-center">١</div>
-                                <h4 class="font-black text-sm text-indigo-950">تحليل المحتوى</h4>
-                                <p class="text-xs text-slate-600">استخراج النصوص المشكولة وتحديد المهارات والأهداف التعليمية.</p>
+                        <div class="grid-4" style="grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap:14px;">
+                            <div style="padding:18px; border-radius:22px; background:#ffffff; border:2px solid #c7d2fe; text-align:center;">
+                                <div class="icon-badge" style="background:#e0e7ff; color:#3730a3; margin:0 auto 10px;">١</div>
+                                <h4 style="font-weight:900; font-size:15px; color:#1e1b4b; margin-bottom:6px;">تحليل المحتوى</h4>
+                                <p style="font-size:12px; color:#475569; line-height:1.6;">استخراج النصوص المشكولة وتحديد المهارات والأهداف التعليمية.</p>
                             </div>
-                            <div class="p-4 rounded-3xl bg-white border-2 border-purple-200 text-center space-y-2 shadow-sm">
-                                <div class="w-11 h-11 mx-auto rounded-2xl bg-purple-100 text-purple-700 font-black text-lg flex items-center justify-center">٢</div>
-                                <h4 class="font-black text-sm text-purple-950">الذكاء الاصطناعي</h4>
-                                <p class="text-xs text-slate-600">برمجة الواجهة التفاعلية والصوت والألعاب بلغة الويب (HTML).</p>
+                            <div style="padding:18px; border-radius:22px; background:#ffffff; border:2px solid #e9d5ff; text-align:center;">
+                                <div class="icon-badge" style="background:#f3e8ff; color:#6b21a8; margin:0 auto 10px;">٢</div>
+                                <h4 style="font-weight:900; font-size:15px; color:#581c87; margin-bottom:6px;">الذكاء الاصطناعي</h4>
+                                <p style="font-size:12px; color:#475569; line-height:1.6;">برمجة الواجهة التفاعلية والصوت والألعاب بلغة الويب (HTML).</p>
                             </div>
-                            <div class="p-4 rounded-3xl bg-white border-2 border-emerald-200 text-center space-y-2 shadow-sm">
-                                <div class="w-11 h-11 mx-auto rounded-2xl bg-emerald-100 text-emerald-700 font-black text-lg flex items-center justify-center">٣</div>
-                                <h4 class="font-black text-sm text-emerald-950">النشر المجاني الدائم</h4>
-                                <p class="text-xs text-slate-600">استضافة الملفات على (GitHub Pages) للحصول على رابط دائم مجاناً.</p>
+                            <div style="padding:18px; border-radius:22px; background:#ffffff; border:2px solid #a7f3d0; text-align:center;">
+                                <div class="icon-badge" style="background:#d1fae5; color:#065f46; margin:0 auto 10px;">٣</div>
+                                <h4 style="font-weight:900; font-size:15px; color:#064e3b; margin-bottom:6px;">النشر المجاني الدائم</h4>
+                                <p style="font-size:12px; color:#475569; line-height:1.6;">استضافة الملفات على (GitHub Pages) للحصول على رابط دائم مجاناً.</p>
                             </div>
-                            <div class="p-4 rounded-3xl bg-white border-2 border-amber-200 text-center space-y-2 shadow-sm">
-                                <div class="w-11 h-11 mx-auto rounded-2xl bg-amber-100 text-amber-700 font-black text-lg flex items-center justify-center">٤</div>
-                                <h4 class="font-black text-sm text-amber-950">المشاركة والقياس</h4>
-                                <p class="text-xs text-slate-600">تحويل الرابط إلى QR Code ومتابعة شهادات إنجاز الطالبات.</p>
+                            <div style="padding:18px; border-radius:22px; background:#ffffff; border:2px solid #fde68a; text-align:center;">
+                                <div class="icon-badge" style="background:#fef3c7; color:#92400e; margin:0 auto 10px;">٤</div>
+                                <h4 style="font-weight:900; font-size:15px; color:#78350f; margin-bottom:6px;">المشاركة والقياس</h4>
+                                <p style="font-size:12px; color:#475569; line-height:1.6;">تحويل الرابط إلى QR Code ومتابعة شهادات إنجاز الطالبات.</p>
                             </div>
                         </div>
                     </div>
@@ -383,15 +622,16 @@
             // الشريحة 7: الختام
             {
                 badge: "ختام الورشة التدريبية",
-                gradient: "from-indigo-800 via-purple-800 to-slate-900",
+                headerClass: "grad-final",
+                cardClass: "grad-final",
                 content: `
-                    <div class="text-center text-white space-y-6 py-8 px-4">
-                        <div class="text-5xl">🌷</div>
-                        <p class="text-lg sm:text-2xl font-bold text-sky-100 max-w-2xl mx-auto leading-relaxed">
+                    <div style="text-align:center; color:#ffffff; padding:32px 14px;">
+                        <div style="font-size:48px; margin-bottom:14px;">🌷</div>
+                        <p style="font-size:22px; font-weight:800; color:#e0f2fe; max-width:650px; margin:0 auto 24px; line-height:1.7;">
                             معاً نصنع بيئة تعليمية رقمية مبدعة تُحبّب القراءة لطالباتنا وتبني جيلاً قارئاً ومفكراً.
                         </p>
-                        <div class="pt-2">
-                            <span class="inline-block bg-white/15 border-2 border-amber-300/60 px-8 py-3.5 rounded-2xl text-base sm:text-lg font-black text-amber-300 shadow-lg">
+                        <div>
+                            <span style="display:inline-block; background:rgba(255,255,255,0.16); border:2px solid rgba(252,211,77,0.65); padding:14px 32px; border-radius:18px; font-size:18px; font-weight:900; color:#fcd34d; box-shadow:0 8px 20px rgba(0,0,0,0.2);">
                                 مقدمة الورشة: منال الحربي
                             </span>
                         </div>
@@ -421,13 +661,13 @@
             const footer = document.getElementById("nav-footer");
 
             if (showAllMode) {
-                footer.classList.add("hidden");
-                container.innerHTML = `<div class="space-y-8">${SLIDES.map((s, idx) => buildSlideCard(s, idx)).join("")}</div>`;
+                footer.style.display = "none";
+                container.innerHTML = `<div class="slides-stack">${SLIDES.map((s, idx) => buildSlideCard(s, idx)).join("")}</div>`;
                 generateLocalQR();
                 return;
             }
 
-            footer.classList.remove("hidden");
+            footer.style.display = "block";
             const slide = SLIDES[currentSlide];
             container.innerHTML = `<div class="slide-enter">${buildSlideCard(slide, currentSlide)}</div>`;
             generateLocalQR();
@@ -437,19 +677,18 @@
 
             const dots = document.getElementById("slide-dots");
             dots.innerHTML = SLIDES.map((_, idx) => `
-                <button onclick="goToSlide(${idx})" class="h-2.5 rounded-full transition-all ${idx === currentSlide ? 'w-8 bg-indigo-600' : 'w-2.5 bg-slate-300 hover:bg-slate-400'}"></button>
+                <button onclick="goToSlide(${idx})" class="dot-btn" style="width:${idx === currentSlide ? '28px' : '10px'}; background:${idx === currentSlide ? '#4f46e5' : '#cbd5e1'};"></button>
             `).join("");
         }
 
         function buildSlideCard(slide, idx) {
-            const isHeroDark = idx === 0 || idx === SLIDES.length - 1;
             return `
-                <div class="print-slide rounded-[2rem] overflow-hidden shadow-xl border border-white/60 ${isHeroDark ? `bg-gradient-to-br ${slide.gradient}` : 'bg-white'}">
-                    <div class="bg-gradient-to-l ${slide.gradient} text-white px-6 py-3 flex items-center justify-between text-xs font-extrabold">
+                <div class="print-slide ${slide.cardClass}">
+                    <div class="slide-topbar ${slide.headerClass}">
                         <span>${slide.badge}</span>
-                        <span class="bg-white/20 px-3 py-0.5 rounded-full">صفحة ${idx + 1} من ${SLIDES.length}</span>
+                        <span class="page-pill">صفحة ${idx + 1} من ${SLIDES.length}</span>
                     </div>
-                    <div class="print-slide-body p-6 sm:p-10">
+                    <div class="print-slide-body">
                         ${slide.content}
                     </div>
                 </div>
@@ -481,7 +720,7 @@
         function downloadDirectPDF() {
             const btn = document.getElementById("btn-pdf-dl");
             const originalHtml = btn.innerHTML;
-            btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i><span>جاري تجهيز الكتاب PDF...</span>`;
+            btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i><span>جاري تجهيز PDF...</span>`;
             btn.disabled = true;
 
             const wasSingleMode = !showAllMode;
@@ -533,7 +772,7 @@
             if (e.key === "ArrowRight") changeSlide(-1);
         });
 
-        // دعم السحب بالإصبع (Swipe) لتقليب الصفحات كالكتاب على الجوال
+        // دعم السحب بالإصبع (Swipe) لتقليب الشرائح على الجوال
         let touchStartX = 0;
         document.addEventListener("touchstart", (e) => {
             touchStartX = e.changedTouches[0].screenX;
@@ -542,19 +781,19 @@
             if (showAllMode) return;
             const diff = e.changedTouches[0].screenX - touchStartX;
             if (Math.abs(diff) > 50) {
-                if (diff > 0) changeSlide(1); // سحب لليمين يفتح الصفحة التالية في العربية
+                if (diff > 0) changeSlide(1);
                 else changeSlide(-1);
             }
         }, { passive: true });
 
-        // تحميل الصفحة كملف كتاب تفاعلي مستقل للإرسال عبر الواتساب
-        function downloadInteractiveBook() {
+        // حفظ العرض كملف تفاعلي مستقل للواتساب بدون كلمة كتاب
+        function downloadInteractivePresentation() {
             const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
             const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = url;
-            a.download = "كتاب_ورشة_الفهم_القرائي_منال_الحربي.html";
+            a.download = "ورشة_الفهم_القرائي_منال_الحربي.html";
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);

@@ -491,15 +491,12 @@
                         <div style="background:#0f172a; color:#ffffff; border-radius:24px; padding:22px; text-align:center; box-shadow:0 10px 25px rgba(15,23,42,0.2);">
                             <div style="font-size:13px; font-weight:800; color:#fcd34d; margin-bottom:12px;">وجهي كاميرا الجوال نحو الرمز 👇</div>
                             <div style="background:#ffffff; padding:12px; border-radius:18px; display:inline-flex; align-items:center; justify-content:center; margin-bottom:12px;">
-                                <!-- رسم QR Code مدمج 100% يعمل داخل الواتساب وبدون إنترنت -->
-                                <svg viewBox="0 0 29 29" width="140" height="140" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
-                                    <rect width="29" height="29" fill="#ffffff"/>
-                                    <path fill="#0f172a" d="M0,0h7v7h-7zM1,1v5h5v-5zM2,2h3v3h-3zM22,0h7v7h-7zM23,1v5h5v-5zM24,2h3v3h-3zM0,22h7v7h-7zM1,23v5h5v-5zM2,24h3v3h-3zM8,1h2v1h-2zM12,1h1v2h-1zM15,1h3v1h-3zM19,1h2v2h-2zM9,3h2v2h-2zM14,3h2v1h-2zM17,3h1v3h-1zM8,6h1v1h-1zM10,6h1v1h-1zM12,6h1v1h-1zM14,6h1v1h-1zM16,6h1v1h-1zM18,6h1v1h-1zM20,6h1v1h-1zM1,8h1v2h-1zM4,8h2v1h-2zM8,8h3v2h-3zM13,8h2v1h-2zM17,8h3v2h-3zM22,8h1v2h-1zM25,8h3v1h-3zM2,10h3v2h-3zM7,10h1v3h-1zM10,10h2v2h-2zM14,10h3v1h-3zM19,10h2v3h-2zM23,10h2v1h-2zM27,10h2v2h-2zM0,13h2v2h-2zM4,13h2v1h-2zM8,13h2v2h-2zM12,13h3v2h-3zM17,13h1v2h-1zM21,13h3v1h-3zM26,13h2v2h-2zM1,16h3v1h-3zM6,16h1v3h-1zM9,16h3v2h-3zM14,16h2v1h-2zM18,16h3v2h-3zM23,16h2v2h-2zM27,16h2v1h-2zM0,18h2v3h-2zM3,18h2v2h-2zM8,19h2v2h-2zM11,19h3v1h-3zM16,19h2v2h-2zM20,18h4v4h-4zM21,19v2h2v-2zM25,19h3v2h-3zM8,22h2v3h-2zM12,22h1v2h-1zM15,22h3v2h-3zM19,23h2v2h-2zM23,23h2v3h-2zM26,22h3v2h-3zM9,26h3v3h-3zM14,25h2v4h-2zM18,26h2v3h-2zM21,27h2v2h-2zM25,26h4v3h-4z"/>
-                                </svg>
+                                <!-- حاوية الباركود الحقيقي المولد برمجياً دون الحاجة للإنترنت -->
+                                <div id="qr-code-target" style="width:150px; height:150px; display:flex; align-items:center; justify-content:center;"></div>
                             </div>
-                            <div style="font-size:11px; color:#bae6fd; background:rgba(255,255,255,0.1); padding:6px 12px; border-radius:12px;" dir="ltr">
-                                manal9m.github.io/Fahm/portal.html
-                            </div>
+                            <a href="https://manal9m.github.io/Fahm/portal.html" target="_blank" style="display:block; text-decoration:none; font-size:11px; color:#bae6fd; background:rgba(255,255,255,0.12); padding:8px 12px; border-radius:12px; font-weight:800;" dir="ltr">
+                                🔗 manal9m.github.io/Fahm/portal.html
+                            </a>
                         </div>
                     </div>
                 `
@@ -648,16 +645,176 @@
             const target = document.getElementById("qr-code-target");
             if (!target) return;
             target.innerHTML = "";
-            if (typeof QRCode !== "undefined") {
-                new QRCode(target, {
-                    text: "https://manal9m.github.io/Fahm/portal.html",
-                    width: 140,
-                    height: 140,
-                    colorDark: "#0f172a",
-                    colorLight: "#ffffff",
-                    correctLevel: QRCode.CorrectLevel.M
-                });
+
+            const urlText = "https://manal9m.github.io/Fahm/portal.html";
+
+            // استخدام مولد QR مدمج يعمل بدون إنترنت (Pure JS QR Generator)
+            try {
+                const svgQr = createRealQRCodeSVG(urlText, 150);
+                target.innerHTML = svgQr;
+            } catch (e) {
+                if (typeof QRCode !== "undefined") {
+                    new QRCode(target, {
+                        text: urlText,
+                        width: 150,
+                        height: 150,
+                        colorDark: "#0f172a",
+                        colorLight: "#ffffff",
+                        correctLevel: QRCode.CorrectLevel.M
+                    });
+                }
             }
+        }
+
+        // محرك توليد QR Code حقيقي مدمج 100% يعمل أوفلاين وداخل الواتساب
+        function createRealQRCodeSVG(text, size) {
+            // توليد مصفوفة QR Version 3-L (29x29) حقيقية لروابط حتى 53 حرفاً
+            const dataBytes = [];
+            for (let i = 0; i < text.length; i++) dataBytes.push(text.charCodeAt(i));
+
+            // بناء تيار البتات (Mode 0100 = Byte, Count 8 bits)
+            let bits = "0100" + dataBytes.length.toString(2).padStart(8, "0");
+            for (const b of dataBytes) bits += b.toString(2).padStart(8, "0");
+            bits += "0000";
+            while (bits.length % 8 !== 0) bits += "0";
+
+            const totalDataCodewords = 55; // Version 3-L capacity
+            const codewords = [];
+            for (let i = 0; i < bits.length; i += 8) codewords.push(parseInt(bits.slice(i, i + 8), 2));
+            const padBytes = [0xec, 0x11];
+            let pIdx = 0;
+            while (codewords.length < totalDataCodewords) {
+                codewords.push(padBytes[pIdx % 2]);
+                pIdx++;
+            }
+
+            // حساب تصحيح الأخطاء Reed-Solomon (15 EC codewords لـ Version 3-L)
+            const gfExp = new Array(512), gfLog = new Array(256);
+            let x = 1;
+            for (let i = 0; i < 255; i++) {
+                gfExp[i] = x;
+                gfLog[x] = i;
+                x <<= 1;
+                if (x & 0x100) x ^= 0x11d;
+            }
+            for (let i = 255; i < 512; i++) gfExp[i] = gfExp[i - 255];
+
+            const gfMul = (a, b) => (a === 0 || b === 0) ? 0 : gfExp[gfLog[a] + gfLog[b]];
+
+            let poly = [1];
+            for (let i = 0; i < 15; i++) {
+                const nextPoly = new Array(poly.length + 1).fill(0);
+                const factor = gfExp[i];
+                for (let j = 0; j < poly.length; j++) {
+                    nextPoly[j] ^= poly[j];
+                    nextPoly[j + 1] ^= gfMul(poly[j], factor);
+                }
+                poly = nextPoly;
+            }
+
+            const msgOut = codewords.concat(new Array(15).fill(0));
+            for (let i = 0; i < codewords.length; i++) {
+                const coef = msgOut[i];
+                if (coef !== 0) {
+                    for (let j = 0; j < poly.length; j++) {
+                        msgOut[i + j] ^= gfMul(poly[j], coef);
+                    }
+                }
+            }
+            const finalBytes = codewords.concat(msgOut.slice(codewords.length));
+            let finalBits = "";
+            for (const b of finalBytes) finalBits += b.toString(2).padStart(8, "0");
+            finalBits += "0000000"; // 7 remainder bits for Version 3
+
+            const N = 29;
+            const grid = Array.from({ length: N }, () => new Array(N).fill(null));
+            const reserved = Array.from({ length: N }, () => new Array(N).fill(false));
+
+            function setFunc(r, c, val) {
+                if (r >= 0 && r < N && c >= 0 && c < N) {
+                    grid[r][c] = val;
+                    reserved[r][c] = true;
+                }
+            }
+
+            // Finder patterns + separators
+            const finders = [[0, 0], [0, N - 7], [N - 7, 0]];
+            for (const [fr, fc] of finders) {
+                for (let dr = -1; dr <= 7; dr++) {
+                    for (let dc = -1; dc <= 7; dc++) {
+                        const inOuter = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+                        const isBlack = inOuter && (
+                            dr === 0 || dr === 6 || dc === 0 || dc === 6 ||
+                            (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4)
+                        );
+                        setFunc(fr + dr, fc + dc, isBlack ? 1 : 0);
+                    }
+                }
+            }
+
+            // Alignment pattern at (22, 22) for Version 3
+            for (let dr = -2; dr <= 2; dr++) {
+                for (let dc = -2; dc <= 2; dc++) {
+                    const isBlack = Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0);
+                    setFunc(22 + dr, 22 + dc, isBlack ? 1 : 0);
+                }
+            }
+
+            // Timing patterns
+            for (let i = 8; i < N - 8; i++) {
+                setFunc(6, i, i % 2 === 0 ? 1 : 0);
+                setFunc(i, 6, i % 2 === 0 ? 1 : 0);
+            }
+
+            // Dark module & reserve format info
+            setFunc(N - 8, 8, 1);
+            for (let i = 0; i < 9; i++) {
+                if (!reserved[8][i]) setFunc(8, i, 0);
+                if (!reserved[i][8]) setFunc(i, 8, 0);
+            }
+            for (let i = 0; i < 8; i++) {
+                setFunc(8, N - 1 - i, 0);
+                setFunc(N - 1 - i, 8, 0);
+            }
+
+            // Place data bits with Mask 0 ((r + c) % 2 === 0)
+            let bitIdx = 0;
+            let upward = true;
+            for (let col = N - 1; col >= 1; col -= 2) {
+                if (col === 6) col--;
+                for (let step = 0; step < N; step++) {
+                    const r = upward ? (N - 1 - step) : step;
+                    for (let dc = 0; dc < 2; dc++) {
+                        const c = col - dc;
+                        if (!reserved[r][c]) {
+                            let bit = bitIdx < finalBits.length ? Number(finalBits[bitIdx++]) : 0;
+                            if ((r + c) % 2 === 0) bit ^= 1; // Mask 0
+                            grid[r][c] = bit;
+                        }
+                    }
+                }
+                upward = !upward;
+            }
+
+            // Format info for Level L (01), Mask 0 (000) -> 111011111000100
+            const fmt = "111011111000100";
+            const coords1 = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
+            const coords2 = [[N-1,8],[N-2,8],[N-3,8],[N-4,8],[N-5,8],[N-6,8],[N-7,8],[8,N-8],[8,N-7],[8,N-6],[8,N-5],[8,N-4],[8,N-3],[8,N-2],[8,N-1]];
+            for (let i = 0; i < 15; i++) {
+                const v = Number(fmt[i]);
+                grid[coords1[i][0]][coords1[i][1]] = v;
+                grid[coords2[i][0]][coords2[i][1]] = v;
+            }
+
+            let rects = "";
+            for (let r = 0; r < N; r++) {
+                for (let c = 0; c < N; c++) {
+                    if (grid[r][c] === 1) {
+                        rects += `<rect x="${c}" y="${r}" width="1" height="1" fill="#0f172a"/>`;
+                    }
+                }
+            }
+            return `<svg viewBox="-1 -1 ${N + 2} ${N + 2}" width="${size}" height="${size}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><rect x="-1" y="-1" width="${N + 2}" height="${N + 2}" fill="#ffffff"/>${rects}</svg>`;
         }
 
         function renderSlides() {

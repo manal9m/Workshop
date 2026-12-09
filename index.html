@@ -41,7 +41,7 @@
                 </div>
                 <div>
                     <h1 class="font-black text-sm sm:text-base text-indigo-950">حقيبة وعرض ورشة العمل للمعلمات</h1>
-                    <p class="text-[11px] text-slate-500">عرض تفاعلي ملون • 8 شرائح جاهزة للبروجكتر والطباعة</p>
+                    <p class="text-[11px] text-slate-500">عرض تفاعلي ملون • 7 شرائح جاهزة للبروجكتر والطباعة</p>
                 </div>
             </div>
 
@@ -84,14 +84,14 @@
         let currentSlide = 0;
         let showAllMode = false;
 
-        // بيانات الشرائح الثمانية الملونة
+        // بيانات الشرائح السبعة الملونة
         const SLIDES = [
             // الشريحة 1: الغلاف الافتتاحي
             {
                 badge: "ورشة تدريبية تطبيقية • 45 دقيقة",
                 gradient: "from-indigo-700 via-purple-700 to-pink-600",
                 content: `
-                    <div class="text-center text-white space-y-6 py-6 sm:py-10 px-4">
+                    <div class="text-center text-white space-y-6 py-4 sm:py-8 px-4">
                         <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-md px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold border border-white/30">
                             <i class="fas fa-sparkles text-amber-300"></i>
                             <span>مبادرة التطوير المهني والتحول الرقمي في التعليم</span>
@@ -102,20 +102,37 @@
                         <p class="text-lg sm:text-2xl font-bold text-amber-200 max-w-3xl mx-auto">
                             توظيف المنصات الرقمية التفاعلية في تنمية الفهم القرائي ومراعاة الفروق الفردية
                         </p>
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-3xl mx-auto pt-4">
-                            <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-3 border border-white/20">
+
+                        <!-- بيانات المدرسة والمديرة ومقدمة الورشة -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-3xl mx-auto pt-2">
+                            <div class="bg-white/15 backdrop-blur-md rounded-2xl p-3.5 border border-white/25">
+                                <div class="text-[11px] text-amber-200 font-bold mb-0.5">🏫 المدرسة</div>
+                                <div class="font-black text-sm sm:text-base">الابتدائية الثامنة عشرة</div>
+                            </div>
+                            <div class="bg-white/15 backdrop-blur-md rounded-2xl p-3.5 border border-white/25">
+                                <div class="text-[11px] text-amber-200 font-bold mb-0.5">👩‍🏫 إعداد وتقديم</div>
+                                <div class="font-black text-sm sm:text-base">منال الحربي</div>
+                            </div>
+                            <div class="bg-white/15 backdrop-blur-md rounded-2xl p-3.5 border border-white/25">
+                                <div class="text-[11px] text-amber-200 font-bold mb-0.5">🌟 مديرة المدرسة</div>
+                                <div class="font-black text-sm sm:text-base">وعد الحوشاني</div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-3xl mx-auto pt-2">
+                            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3 border border-white/20">
                                 <div class="text-2xl mb-1">📚</div>
                                 <div class="font-black text-sm">4 كتب تفاعلية</div>
                             </div>
-                            <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-3 border border-white/20">
+                            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3 border border-white/20">
                                 <div class="text-2xl mb-1">🎙️</div>
                                 <div class="font-black text-sm">قراءة بالتظليل</div>
                             </div>
-                            <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-3 border border-white/20">
+                            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3 border border-white/20">
                                 <div class="text-2xl mb-1">🎭</div>
                                 <div class="font-black text-sm">تمثيل الأدوار</div>
                             </div>
-                            <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-3 border border-white/20">
+                            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3 border border-white/20">
                                 <div class="text-2xl mb-1">🏆</div>
                                 <div class="font-black text-sm">شهادات إنجاز</div>
                             </div>
@@ -330,39 +347,19 @@
                     </div>
                 `
             },
-            // الشريحة 7: تحدي المعلمات السريع
-            {
-                badge: "المحور الخامس • نشاط ختامي وتفاعل (5 دقائق)",
-                gradient: "from-rose-500 to-amber-500",
-                content: `
-                    <div class="bg-gradient-to-br from-amber-50 via-white to-rose-50 border-2 border-amber-300 rounded-3xl p-6 sm:p-8 text-center space-y-5 shadow-md">
-                        <div class="w-16 h-16 mx-auto rounded-full bg-amber-400 text-slate-900 flex items-center justify-center text-3xl shadow-md">
-                            <i class="fas fa-trophy"></i>
-                        </div>
-                        <h2 class="text-2xl sm:text-3xl font-black text-slate-900">🏆 تحدي «أسرع متقنة» للمعلمات!</h2>
-                        <p class="text-sm sm:text-base text-slate-700 max-w-2xl mx-auto leading-relaxed">
-                            افتحي البوابة على جوالكِ، وادخلي على <strong>«بطاقات قراءة نص قصير»</strong> ثم افتحي تبويب <strong>«الاختبارات»</strong> وأجيبي عن <em>(اختبار نصوص الطبيعة: المطر - الشجرة - الأرض)</em>.
-                        </p>
-                        <div class="inline-block bg-emerald-600 text-white font-black text-xs sm:text-sm px-5 py-3 rounded-2xl shadow">
-                            ✨ أول 3 معلمات يحصلن على 100% ويرسلن شهادة الإنجاز يفزن بوسام التميز!
-                        </div>
-                    </div>
-                `
-            },
-            // الشريحة 8: الختام والشكر
+            // الشريحة 7: الختام
             {
                 badge: "ختام الورشة التدريبية",
                 gradient: "from-indigo-800 via-purple-800 to-slate-900",
                 content: `
-                    <div class="text-center text-white space-y-6 py-8 px-4">
+                    <div class="text-center text-white space-y-6 py-10 px-4">
                         <div class="text-5xl">🌷</div>
-                        <h2 class="text-3xl sm:text-4xl font-black">شكراً لحضوركنّ وتفاعلكنّ المُلهم</h2>
-                        <p class="text-base sm:text-lg text-sky-200 max-w-2xl mx-auto leading-relaxed">
+                        <p class="text-lg sm:text-2xl font-bold text-sky-100 max-w-2xl mx-auto leading-relaxed">
                             معاً نصنع بيئة تعليمية رقمية مبدعة تُحبّب القراءة لطالباتنا وتبني جيلاً قارئاً ومفكراً.
                         </p>
-                        <div class="pt-2">
-                            <span class="inline-block bg-white/15 border border-white/25 px-6 py-2.5 rounded-2xl text-sm font-extrabold text-amber-300">
-                                إعداد وتقديم: معلمة الصف • مبادرة الفهم القرائي التفاعلي
+                        <div class="pt-3">
+                            <span class="inline-block bg-white/15 border-2 border-amber-300/60 px-8 py-3.5 rounded-2xl text-base sm:text-lg font-black text-amber-300 shadow-lg">
+                                مقدمة الورشة: منال الحربي
                             </span>
                         </div>
                     </div>
